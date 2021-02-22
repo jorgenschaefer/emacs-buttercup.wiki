@@ -57,3 +57,19 @@ Fontification check failed on line %d for:
             lineno (1+ lineno)))
     (cons t "Fontification check passed")))
 ```
+
+## How do I test a major mode for indentation?
+You can use a pattern involving `with-temp-buffer`, `major-mode`, and `indent-region` and compare it to a gold standard. The following is used in [`stan-mode`](https://github.com/stan-dev/stan-mode/blob/master/stan-mode/test-stan-mode.el#L406-L418).
+
+```elisp
+;; Adopted from https://github.com/Groovy-Emacs-Modes/groovy-emacs-modes/tree/master/test
+(defun test-stan--indent-string (source)
+  "Indent string assuming it is a stan file content.
+Returns indented version of SOURCE."
+  (with-temp-buffer
+    (insert source)
+    (stan-mode)
+    (shut-up
+      (indent-region (point-min) (point-max)))
+    (buffer-substring-no-properties (point-min) (point-max))))
+```
